@@ -58,6 +58,42 @@ def mkdtemp(
     ...
 
 
+class TemporaryDirectory:
+    """
+    A temporary directory removed when the with block ends.
+
+    Used with "with", the path is bound by "as", and the directory and
+    everything in it are removed when the block ends, even if it raised.
+    Without "with", call cleanup(): unlike Python it is not removed when the
+    object is garbage collected. Creation and removal are held to the allowed
+    paths; removal never follows symbolic links.
+
+    Example:
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as tmp:
+            os.write_file(os.path.join(tmp, "data.txt"), "hello")
+    """
+
+    name: str
+
+    def __init__(
+        self,
+        suffix: str = "",
+        prefix: str = "tmp",
+        dir: Optional[str] = None,
+        ignore_cleanup_errors: bool = False,
+        delete: bool = True,
+    ) -> None: ...
+
+    def cleanup(self) -> None:
+        """Remove the directory and everything in it."""
+        ...
+
+    def __enter__(self) -> str: ...
+
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> bool: ...
+
+
 def gettempdir() -> str:
     """
     Return the default temporary directory.

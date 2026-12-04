@@ -5,7 +5,7 @@ Scriptling implements a focused, path-restricted subset of Python's os module
 plus convenience text file helpers.
 """
 
-from typing import Dict, List, Optional
+from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
 from . import path as path
 
@@ -29,6 +29,21 @@ def getpid() -> int:
 
 def listdir(path: str = ".") -> List[str]:
     """Return entry names in a directory."""
+    ...
+
+def walk(
+    top: str,
+    topdown: bool = True,
+    onerror: Optional[Callable[[OSError], object]] = None,
+    followlinks: bool = False,
+) -> Iterator[Tuple[str, List[str], List[str]]]:
+    """Walk a directory tree, yielding (dirpath, dirnames, filenames) for each directory.
+
+    With topdown=True, prune the walk by changing dirnames in place
+    (dirnames[:] = [...]). Unreadable directories are skipped, or passed to
+    onerror. Every directory is held to the allowed paths; a symlink whose
+    target is outside them is listed in filenames and never entered.
+    """
     ...
 
 def read_file(path: str) -> str:
