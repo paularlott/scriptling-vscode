@@ -51,6 +51,32 @@ class ToolRegistry:
         """
         ...
 
+    def add_mcp_tools(self) -> int:
+        """
+        Add the tools this script defines with @mcp.tool, so an agent can call them.
+
+        Each tool gets the parameters, types and descriptions that the decorator
+        and the function's signature give, and its arguments arrive as keyword
+        arguments converted to their declared types. Call it after the decorated
+        functions are defined. A tool already registered under the same name is
+        replaced.
+
+        Returns:
+            The number of tools added
+
+        Example:
+            import scriptling.ai as ai
+            import scriptling.runtime.mcp as mcp
+
+            @mcp.tool("Add two numbers", params={"a": {"type": "int"}, "b": {"type": "int"}})
+            def add(a, b):
+                return a + b
+
+            tools = ai.ToolRegistry()
+            tools.add_mcp_tools()
+        """
+        ...
+
     def build(self) -> list[dict[str, Any]]:
         """
         Build OpenAI-compatible tool schemas.

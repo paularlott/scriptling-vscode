@@ -123,25 +123,29 @@ class LeaderElection:
     """
     Leader election manager.
 
-    Created by cluster.create_leader_election(). Provides quorum-based
-    leader election with optional metadata filtering.
+    Created by cluster.create_leader_election(). The leader is
+    elected by a majority of the eligible nodes, so run an election with the
+    same settings on each of them.
     """
 
     def start(self) -> None:
         """
-        Start the leader election process.
+        Start voting.
+
+        Returns at once, before there is a leader: that takes about
+        leader_timeout. Wait for has_leader() or an event.
         """
         ...
 
     def stop(self) -> None:
         """
-        Stop the leader election process.
+        Stop voting. A leader gives up leadership, so another can be elected.
         """
         ...
 
     def is_leader(self) -> bool:
         """
-        Check if this node is the current leader.
+        Check if this node is the leader at this moment.
 
         Returns:
             True if this node is the leader
@@ -576,11 +580,14 @@ class Cluster:
         """
         Create a leader election manager.
 
+        The leader is elected by a majority of the eligible nodes, so start an
+        election with the same settings on each of them.
+
         Parameters:
             check_interval: Duration between leader checks (default: "1s")
-            leader_timeout: Duration without heartbeat before leader lost (default: "3s")
+            leader_timeout: How long a leader leads without renewing its votes, and a node waits after start() before it votes; the same on every node (default: "3s")
             heartbeat_msg_type: Message type for heartbeats (default: 65)
-            min_cluster_size: Minimum nodes required for quorum, a hard floor; set to the majority of the smallest cluster (default: 0)
+            min_cluster_size: Votes needed to lead; set it above half of the most nodes the cluster will have, 2 for up to three and 3 for four or five (default: 0, no minimum)
             metadata_criteria: Optional metadata to limit eligible nodes
 
         Returns:
@@ -588,7 +595,7 @@ class Cluster:
             get_leader_id(), on_event()
 
         Example:
-            election = cluster.create_leader_election()
+            election = cluster.create_leader_election(min_cluster_size=2)
             election.on_event("became_leader", lambda e, n: print("I'm leader!"))
             election.start()
         """
